@@ -1,0 +1,76 @@
+╔════════════════════════════════════════════════════════════════╗
+║         AhorraMás Pro - Guía de Inicio Rápido                  ║
+╚════════════════════════════════════════════════════════════════╝
+
+🚀 OPCIÓN MÁS FÁCIL (Recomendado):
+═════════════════════════════════════════════════════════════════
+
+1. Instala Node.js:
+   → Ve a https://nodejs.org/
+   → Descarga la versión LTS
+   → Ejecuta el instalador y sigue los pasos
+
+2. Haz doble clic en: INICIAR_SERVIDOR.bat
+   → Espera a que veas "Servidor ejecutándose"
+   → Abre tu navegador en: http://localhost:3000
+
+3. Usa estas credenciales:
+   Usuario: Jonathan Castillo
+   Contraseña: AlfaDRagon3
+
+═════════════════════════════════════════════════════════════════
+
+🔧 SI PREFIERES USAR POWERSHELL:
+═════════════════════════════════════════════════════════════════
+
+1. Instala Node.js (como arriba)
+
+2. Abre PowerShell en esta carpeta:
+   → Clic derecho → "Abrir PowerShell aquí"
+
+3. Ejecuta estos comandos:
+   npm install
+   npm start
+
+4. Abre: http://localhost:3000
+
+═════════════════════════════════════════════════════════════════
+
+📖 ARCHIVOS IMPORTANTES:
+═════════════════════════════════════════════════════════════════
+
+CAMBIOS.md              - Resumen de cambios realizados
+README.md               - Documentación completa
+INSTALL_WINDOWS.md      - Guía detallada paso a paso
+INICIAR_SERVIDOR.bat    - Acceso rápido al servidor
+
+═════════════════════════════════════════════════════════════════
+
+✨ CARACTERÍSTICAS:
+═════════════════════════════════════════════════════════════════
+
+✅ Login estilizado que FUNCIONA correctamente
+✅ Modo oscuro (🌙) - Solo se activa con el botón
+✅ Base de datos SQLite para credenciales seguras
+✅ Panel de administración en: http://localhost:3000/admin
+✅ Fallback local si no hay servidor
+
+═════════════════════════════════════════════════════════════════
+
+🆘 PROBLEMAS COMUNES:
+═════════════════════════════════════════════════════════════════
+
+"Node.js no está instalado"
+→ Descarga desde https://nodejs.org/
+
+"Puerto 3000 en uso"
+→ Edita server.js y cambia: const PORT = 3001;
+
+"No se conecta al servidor"
+→ Asegúrate de que INICIAR_SERVIDOR.bat está corriendo
+
+═════════════════════════════════════════════════════════════════
+
+¡Listo! Disfruta de AhorraMás Pro 💰
+
+═════════════════════════════════════════════════════════════════

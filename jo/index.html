@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AhorraMás Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Login Modal -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-container">
+      <div class="login-header">
+        <h1>AhorraMás Pro</h1>
+        <p>Acceso seguro</p>
+      </div>
+      <form class="login-form" id="loginForm">
+        <div class="form-group">
+          <label for="username">Usuario</label>
+          <input type="text" id="username" placeholder="Ingresa tu usuario" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" placeholder="Ingresa tu contraseña" required />
+        </div>
+        <button type="submit" class="login-btn">Iniciar sesión</button>
+        <div id="loginError" class="login-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="app" id="mainApp" style="display: none;">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">AM</div>
+        <div>
+          <h1>AhorraMás Pro</h1>
+          <p>Control local para gastar mejor y ahorrar más.</p>
+        </div>
+      </div>
+
+      <div class="nav" id="navTabs">
+        <button class="nav-btn active" data-view="dashboard"><span class="nav-dot"></span> Dashboard</button>
+        <button class="nav-btn" data-view="movements"><span class="nav-dot"></span> Movimientos</button>
+        <button class="nav-btn" data-view="accounts"><span class="nav-dot"></span> Cuentas</button>
+        <button class="nav-btn" data-view="categories"><span class="nav-dot"></span> Categorías</button>
+        <button class="nav-btn" data-view="budgets"><span class="nav-dot"></span> Presupuestos</button>
+        <button class="nav-btn" data-view="goals"><span class="nav-dot"></span> Metas</button>
+        <button class="nav-btn" data-view="reports"><span class="nav-dot"></span> Reportes</button>
+      </div>
+
+      <div class="tip-box" id="savingFocusBox">
+        <h3>Enfoque de ahorro</h3>
+        <p>Registra, compara, detecta fugas y protege dinero para tus metas antes de gastarlo.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="panel header">
+        <div class="header-top">
+          <div>
+            <h2>Centro financiero offline-first</h2>
+            <p>Todo corre en tu navegador, con almacenamiento local, respaldo JSON, reportes imprimibles y análisis para
+              detectar suscripciones, excesos y oportunidades reales de ahorro.</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-dark-mode" id="btnDarkMode" title="Alternar modo oscuro">🌙</button>
+            <button class="btn btn-success" id="btnLoadDemo">Cargar datos demo</button>
+            <button class="btn" id="btnExportJson">Respaldar JSON</button>
+            <button class="btn" id="btnImportTrigger">Importar JSON</button>
+            <button class="btn btn-primary" id="btnPrintReport">Reporte mensual</button>
+            <button class="btn btn-danger" id="btnResetAll">Reiniciar todo</button>
+          </div>
+        </div>
+
+        <div class="control-grid">
+          <div class="field">
+            <label for="globalMonth">Mes de trabajo</label>
+            <input type="month" id="globalMonth" />
+          </div>
+          <div class="field">
+            <label for="currencySelect">Moneda</label>
+            <select id="currencySelect"></select>
+          </div>
+          <div class="field">
+            <label for="reportMonth">Mes para reporte</label>
+            <input type="month" id="reportMonth" />
+          </div>
+          <div class="field">
+            <label>Base local</label>
+            <div class="pill info" id="storageStatus">Persistencia local activa</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section active" id="view-dashboard">
+        <div class="stats-grid" id="dashboardStats"></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Resumen accionable para ahorrar</h3>
+                <p>Lectura rápida de fugas, presupuestos y dinero libre para gastar.</p>
+              </div>
+            </div>
+            <div class="list" id="smartInsights"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Alertas del mes</h3>
+                <p>Presupuestos en riesgo, excesos y gastos repetitivos detectados.</p>
+              </div>
+            </div>
+            <div class="list" id="dashboardAlerts"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Top categorías con mayor gasto</h3>
+                <p>Concéntrate primero en los montos más pesados.</p>
+              </div>
+            </div>
+            <div class="chart" id="dashboardTopCategoriesChart"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Progreso de metas de ahorro</h3>
+                <p>Metas activas y ahorro mensual sugerido.</p>
+              </div>
+            </div>
+            <div class="list" id="dashboardGoals"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Gastos recurrentes y suscripciones</h3>
+                <p>Pagos mensuales detectados automáticamente o marcados por ti.</p>
+              </div>
+            </div>
+            <div class="list" id="dashboardRecurring"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Dinero por cuenta</h3>
+                <p>Saldo total y distribución por cuenta.</p>
+              </div>
+            </div>
+            <div class="chart" id="dashboardAccountsChart"></div>
+            <div class="legend">
+              <span><i style="background:#2563eb"></i> Disponible por cuenta</span>
+              <span><i style="background:#16a34a"></i> Saldo total visible</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="view-movements">
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Registrar movimiento</h3>
+              <p>Captura ingresos y gastos con el menor número de pasos posible.</p>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost btn-sm" id="movementCancelEdit" style="display:none">Cancelar
+                edición</button>
+            </div>
+          </div>
+
+          <form id="movementForm" class="form-grid">
+            <input type="hidden" id="movementId" />
+            <div class="field span-2">
+              <label for="movementType">Tipo</label>
+              <select id="movementType" required>
+                <option value="expense">Gasto</option>
+                <option value="income">Ingreso</option>
+              </select>
+            </div>
+            <div class="field span-4">
+              <label for="movementDescription">Descripción</label>
+              <input type="text" id="movementDescription" required placeholder="Ej. Supermercado, salario, gasolina" />
+            </div>
+            <div class="field span-2">
+              <label for="movementAmount">Monto</label>
+              <input type="number" id="movementAmount" min="0.01" step="0.01" required placeholder="0.00" />
+            </div>
+            <div class="field span-2">
+              <label for="movementDate">Fecha</label>
+              <input type="date" id="movementDate" required />
+            </div>
+            <div class="field span-2">
+              <label for="movementCategory">Categoría</label>
+              <select id="movementCategory" required></select>
+            </div>
+            <div class="field span-3">
+              <label for="movementSubcategory">Subcategoría opcional</label>
+              <input type="text" id="movementSubcategory" placeholder="Ej. Despensa, luz, combustible" />
+            </div>
+            <div class="field span-3">
+              <label for="movementAccount">Cuenta</label>
+              <select id="movementAccount" required></select>
+            </div>
+            <div class="field span-3">
+              <label for="movementTag">Etiqueta opcional</label>
+              <input type="text" id="movementTag" placeholder="Ej. Personal, familia, oficina" />
+            </div>
+            <div class="field span-3">
+              <label for="movementNote">Nota opcional</label>
+              <textarea id="movementNote" placeholder="Detalle adicional"></textarea>
+            </div>
+            <div class="field span-2 inline-check">
+              <input type="checkbox" id="movementRecurring" />
+              <label for="movementRecurring">Marcar como recurrente</label>
+            </div>
+            <div class="field span-12">
+              <button class="btn btn-primary" type="submit" id="movementSubmit">Guardar movimiento</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Listado de movimientos</h3>
+              <p>Busca, filtra, ordena, duplica o edita sin perder velocidad.</p>
+            </div>
+            <div class="actions">
+              <button class="btn btn-sm" id="btnExportMovementsCsv">Exportar movimientos CSV</button>
+            </div>
+          </div>
+
+          <div class="control-grid" style="margin-bottom:16px;">
+            <div class="field">
+              <label for="filterSearch">Buscar</label>
+              <input type="text" id="filterSearch" placeholder="Descripción, nota o etiqueta" />
+            </div>
+            <div class="field">
+              <label for="filterType">Tipo</label>
+              <select id="filterType">
+                <option value="all">Todos</option>
+                <option value="expense">Gastos</option>
+                <option value="income">Ingresos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterAccount">Cuenta</label>
+              <select id="filterAccount"></select>
+            </div>
+            <div class="field">
+              <label for="filterCategory">Categoría</label>
+              <select id="filterCategory"></select>
+            </div>
+            <div class="field">
+              <label for="filterRecurring">Recurrente</label>
+              <select id="filterRecurring">
+                <option value="all">Todos</option>
+                <option value="yes">Sí</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterMonth">Mes</label>
+              <input type="month" id="filterMonth" />
+            </div>
+            <div class="field">
+              <label for="sortMovements">Ordenar</label>
+              <select id="sortMovements">
+                <option value="date_desc">Fecha: reciente primero</option>
+                <option value="date_asc">Fecha: antigua primero</option>
+                <option value="amount_desc">Monto: mayor primero</option>
+                <option value="amount_asc">Monto: menor primero</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button class="btn" id="clearMovementFilters" type="button">Limpiar filtros</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Descripción</th>
+                  <th>Categoría</th>
+                  <th>Cuenta</th>
+                  <th>Etiqueta</th>
+                  <th>Monto</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="movementsTableBody"></tbody>
+            </table>
+          </div>
+          <div class="footer-note" id="movementSummary"></div>
+        </div>
+      </section>
+
+      <section class="section" id="view-accounts">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Gestionar cuentas</h3>
+                <p>Organiza efectivo, banco, tarjeta, ahorro y otras cuentas.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="accountCancelEdit" style="display:none">Cancelar edición</button>
+            </div>
+
+            <form id="accountForm" class="form-grid">
+              <input type="hidden" id="accountId" />
+              <div class="field span-4">
+                <label for="accountName">Nombre</label>
+                <input type="text" id="accountName" required placeholder="Ej. Banco principal" />
+              </div>
+              <div class="field span-4">
+                <label for="accountType">Tipo</label>
+                <select id="accountType" required>
+                  <option value="cash">Efectivo</option>
+                  <option value="bank">Banco</option>
+                  <option value="card">Tarjeta</option>
+                  <option value="savings">Ahorro</option>
+                  <option value="other">Otras</option>
+                </select>
+              </div>
+              <div class="field span-4">
+                <label for="accountInitialBalance">Saldo inicial</label>
+                <input type="number" id="accountInitialBalance" step="0.01" value="0" />
+              </div>
+              <div class="field span-12">
+                <button class="btn btn-primary" type="submit" id="accountSubmit">Guardar cuenta</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Saldos por cuenta</h3>
+                <p>Distribución del dinero y saldo consolidado.</p>
+              </div>
+            </div>
+            <div class="chart" id="accountsChart"></div>
+            <div class="footer-note" id="accountsTotal"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Detalle de cuentas</h3>
+              <p>Consulta saldo, movimientos asociados y edita solo cuando sea necesario.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cuenta</th>
+                  <th>Tipo</th>
+                  <th>Saldo inicial</th>
+                  <th>Saldo actual</th>
+                  <th>Movimientos</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="accountsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="view-categories">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Categorías simples y útiles</h3>
+                <p>Personaliza tu estructura sin perder claridad analítica.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="categoryCancelEdit" style="display:none">Cancelar
+                edición</button>
+            </div>
+            <form id="categoryForm" class="form-grid">
+              <input type="hidden" id="categoryId" />
+              <div class="field span-4">
+                <label for="categoryName">Nombre</label>
+                <input type="text" id="categoryName" required placeholder="Ej. Mascotas" />
+              </div>
+              <div class="field span-4">
+                <label for="categoryType">Tipo</label>
+                <select id="categoryType" required>
+                  <option value="expense">Gasto</option>
+                  <option value="income">Ingreso</option>
+                </select>
+              </div>
+              <div class="field span-4 inline-check">
+                <input type="checkbox" id="categoryLocked" />
+                <label for="categoryLocked">Bloquear edición rápida</label>
+              </div>
+              <div class="field span-12">
+                <button class="btn btn-primary" type="submit" id="categorySubmit">Guardar categoría</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="note-box">
+              <h4>Consejo de estructura</h4>
+              <p>Usa pocas categorías, nombres claros y subcategorías solo cuando te ayuden a detectar gastos concretos.
+                Menos fricción = más constancia = mejores decisiones de ahorro.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Listado de categorías</h3>
+              <p>Se protege la eliminación cuando la categoría está en uso.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Protegida</th>
+                  <th>Uso</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="view-budgets">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Presupuesto mensual</h3>
+                <p>Define límites por categoría y protege tu dinero libre para gastar.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="budgetCancelEdit" style="display:none">Cancelar edición</button>
+            </div>
+            <form id="budgetForm" class="form-grid">
+              <input type="hidden" id="budgetId" />
+              <div class="field span-4">
+                <label for="budgetCategory">Categoría</label>
+                <select id="budgetCategory" required></select>
+              </div>
+              <div class="field span-4">
+                <label for="budgetMonth">Mes</label>
+                <input type="month" id="budgetMonth" required />
+              </div>
+              <div class="field span-4">
+                <label for="budgetLimit">Límite</label>
+                <input type="number" id="budgetLimit" step="0.01" min="0.01" required />
+              </div>
+              <div class="field span-12">
+                <button class="btn btn-primary" type="submit" id="budgetSubmit">Guardar presupuesto</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Dinero libre para gastar</h3>
+                <p>Balance del mes menos ahorro mensual sugerido para metas activas.</p>
+              </div>
+            </div>
+            <div id="freeToSpendBox"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Seguimiento de presupuestos</h3>
+              <p>Advertencia al 80%, alerta al 100% y exceso visual inmediato.</p>
+            </div>
+            <div class="actions">
+              <button class="btn btn-sm" id="btnExportBudgetsCsv">Exportar presupuestos CSV</button>
+            </div>
+          </div>
+          <div class="list" id="budgetsList"></div>
+        </div>
+      </section>
+
+      <section class="section" id="view-goals">
+        <div class="grid-2 goals-top-grid">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Crear meta de ahorro</h3>
+                <p>Define el objetivo, cuánto llevas y cuándo te gustaría alcanzarlo.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="goalCancelEdit" style="display:none">Cancelar edición</button>
+            </div>
+            <form id="goalForm" class="form-grid">
+              <input type="hidden" id="goalId" />
+              <div class="field span-4">
+                <label for="goalName">Nombre</label>
+                <input type="text" id="goalName" required placeholder="Ej. Fondo de emergencia" />
+              </div>
+              <div class="field span-3">
+                <label for="goalTargetAmount">Monto objetivo</label>
+                <input type="number" id="goalTargetAmount" step="0.01" min="0.01" required />
+              </div>
+              <div class="field span-2">
+                <label for="goalSavedAmount">Monto acumulado</label>
+                <input type="number" id="goalSavedAmount" step="0.01" min="0" value="0" />
+              </div>
+              <div class="field span-3">
+                <label for="goalTargetDate">Fecha objetivo opcional</label>
+                <input type="date" id="goalTargetDate" />
+              </div>
+              <div class="field span-12">
+                <button class="btn btn-primary" type="submit" id="goalSubmit">Guardar meta</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="note-box">
+              <h4>Regla práctica</h4>
+              <p>Una meta con fecha convierte el ahorro en plan. La app calcula cuánto deberías apartar cada mes para no
+                improvisar después.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Metas activas</h3>
+              <p>Progreso, porcentaje y ahorro mensual necesario.</p>
+            </div>
+            <div class="actions">
+              <button class="btn btn-sm" id="btnExportGoalsCsv">Exportar metas CSV</button>
+            </div>
+          </div>
+          <div class="list" id="goalsList"></div>
+        </div>
+      </section>
+
+      <section class="section" id="view-reports">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Resumen mensual general</h3>
+                <p>Indicadores del mes seleccionado para decisiones rápidas.</p>
+              </div>
+            </div>
+            <div id="reportSummaryBox"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Acciones de reporte</h3>
+                <p>Imprime o guarda en PDF, y exporta la base para análisis externo.</p>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" id="btnPrintReport2">Imprimir / guardar PDF</button>
+              <button class="btn" id="btnExportJson2">Exportar JSON</button>
+              <button class="btn" id="btnExportMovementsCsv2">Movimientos CSV</button>
+              <button class="btn" id="btnExportBudgetsCsv2">Presupuestos CSV</button>
+              <button class="btn" id="btnExportGoalsCsv2">Metas CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Gasto por categoría</h3>
+                <p>Dónde se concentra el gasto del mes.</p>
+              </div>
+            </div>
+            <div class="chart" id="reportCategoryChart"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Ingreso vs gasto</h3>
+                <p>Relación directa entre entrada y salida de dinero.</p>
+              </div>
+            </div>
+            <div class="chart" id="reportIncomeExpenseChart"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Ahorro mensual histórico</h3>
+                <p>Evolución del ahorro neto por mes.</p>
+              </div>
+            </div>
+            <div class="chart" id="reportSavingsTrendChart"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Presupuesto vs gasto real</h3>
+                <p>Control de límites por categoría.</p>
+              </div>
+            </div>
+            <div class="chart" id="reportBudgetVsActualChart"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Gastos recurrentes</h3>
+                <p>Suscripciones y pagos repetidos detectados.</p>
+              </div>
+            </div>
+            <div class="chart" id="reportRecurringChart"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <h3>Balance por cuenta</h3>
+                <p>Qué cuentas sostienen tu liquidez.</p>
+              </div>
+            </div>
+            <div class="chart" id="reportAccountsChart"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3 id="confirmTitle">Confirmación</h3>
+      <p id="confirmMessage">¿Deseas continuar?</p>
+      <div class="modal-actions">
+        <button class="btn" id="confirmCancel">Cancelar</button>
+        <button class="btn btn-danger" id="confirmAccept">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
